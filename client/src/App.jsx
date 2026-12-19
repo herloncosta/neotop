@@ -1,0 +1,33 @@
+import { useSystemStream } from './hooks/useSystemStream.js';
+import Header from './components/Header.jsx';
+import LoadingState from './components/LoadingState.jsx';
+import CpuPanel from './components/panels/CpuPanel.jsx';
+import MemoryPanel from './components/panels/MemoryPanel.jsx';
+import LoadPanel from './components/panels/LoadPanel.jsx';
+import DisksPanel from './components/panels/DisksPanel.jsx';
+import ProcessesPanel from './components/panels/ProcessesPanel.jsx';
+
+export default function App() {
+  const { data, connected, history } = useSystemStream();
+
+  if (!data) return <LoadingState connected={connected} />;
+
+  return (
+    <main className="tech-bg flex min-h-dvh flex-col text-slate-200 lg:h-dvh lg:overflow-hidden">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-3 p-4 sm:p-5 lg:min-h-0">
+        <div className="shrink-0">
+          <Header data={data} connected={connected} />
+        </div>
+
+        <div className="grid shrink-0 gap-3 lg:grid-cols-12">
+          <CpuPanel data={data} history={history} />
+          <MemoryPanel data={data} history={history} />
+          <LoadPanel data={data} />
+        </div>
+
+        <DisksPanel data={data} />
+        <ProcessesPanel data={data} />
+      </div>
+    </main>
+  );
+}
