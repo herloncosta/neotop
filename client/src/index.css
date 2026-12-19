@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+body {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background-color: #04060b;
+}
+
+/* Blueprint grid backdrop */
+.tech-bg {
+  background-image:
+    radial-gradient(ellipse 60% 40% at 15% 0%, rgba(56, 189, 248, 0.09), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 90% 10%, rgba(167, 139, 250, 0.07), transparent 70%),
+    linear-gradient(rgba(125, 211, 252, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 211, 252, 0.045) 1px, transparent 1px);
+  background-size: auto, auto, 34px 34px, 34px 34px;
+}
+
+::selection {
+  background: rgba(56, 189, 248, 0.35);
+  color: #f0f9ff;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #1e293b transparent;
+}
