@@ -7,6 +7,15 @@ polling no navegador.
 
 ![Stack](https://img.shields.io/badge/Go-1.24-00ADD8) ![Stack](https://img.shields.io/badge/React-19-61DAFB) ![Stack](https://img.shields.io/badge/Vite-7-646CFF) ![Stack](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4) ![Stream](https://img.shields.io/badge/protocol-SSE-34D399)
 
+## Dashboard
+
+<p align="center">
+  <img src="docs/screenshot-dashboard.png" alt="Dashboard do newtop em execução: CPU por núcleo, memória, load average, armazenamento e top processos atualizando em tempo real" width="100%">
+</p>
+
+Captura real do sistema em execução (host Debian 13, dados via SSE a cada 1s —
+inclusive o navegador headless que fez a captura no topo dos processos).
+
 ## Funcionalidades
 
 - **CPU** total e por núcleo (percentual por delta entre amostras, estilo `top`), com gauge e sparkline
@@ -78,6 +87,8 @@ newtop/
 │       ├── hooks/useSystemStream.js  # EventSource SSE + histórico
 │       ├── lib/format.js         # fmtBytes, fmtUptime
 │       └── components/           # Header, Gauge, LedBar, Sparkline, painéis
+├── docs/
+│   └── screenshot-dashboard.png  # captura da tela para este README
 ├── package.json          # scripts raiz (dev/build/test)
 └── README.md
 ```
