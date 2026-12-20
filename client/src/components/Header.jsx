@@ -9,15 +9,15 @@ export default function Header({ data, connected }) {
           <LuActivity className="text-accent" size={22} aria-hidden />
         </span>
         <div>
-          <h1 className="text-2xl leading-none font-bold tracking-tight text-ink">
+          <h1 className="text-[26px] leading-none font-bold tracking-tight text-ink">
             neo<span className="text-accent">top</span>
           </h1>
-          <p className="mt-1.5 text-xs text-muted">
+          <p className="mt-1.5 text-[13px] text-muted">
             {data.host.hostname} <span className="text-muted">//</span> {data.host.os} <span className="text-muted">//</span> {data.host.arch}
           </p>
         </div>
       </div>
-      <div className="flex items-center gap-3 rounded-lg border border-line bg-panel px-3 py-2 text-xs">
+      <div className="flex items-center gap-3 rounded-lg border border-line bg-panel px-3 py-2 text-[13px]">
         <span className="relative flex h-2 w-2">
           <span className={`absolute inline-flex h-full w-full rounded-full ${connected ? 'animate-ping bg-olive opacity-60' : 'bg-danger opacity-60'}`} />
           <span className={`relative inline-flex h-2 w-2 rounded-full ${connected ? 'bg-olive' : 'bg-danger'}`} />

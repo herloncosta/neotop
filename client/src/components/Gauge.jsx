@@ -13,8 +13,8 @@ export default function Gauge({ pct, color, label }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-xl font-bold tabular-nums text-ink">{Math.round(p)}<span className="text-[11px] text-muted">%</span></span>
-        <span className="text-[9px] tracking-[0.18em] text-muted uppercase">{label}</span>
+        <span className="text-[22px] font-bold tabular-nums text-ink">{Math.round(p)}<span className="text-[12px] text-muted">%</span></span>
+        <span className="text-[10px] tracking-[0.18em] text-muted uppercase">{label}</span>
       </div>
     </div>
   );

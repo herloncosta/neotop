@@ -6,6 +6,7 @@ import MemoryPanel from './components/panels/MemoryPanel.jsx';
 import LoadPanel from './components/panels/LoadPanel.jsx';
 import DisksPanel from './components/panels/DisksPanel.jsx';
 import ProcessesPanel from './components/panels/ProcessesPanel.jsx';
+import DirsPanel from './components/panels/DirsPanel.jsx';
 
 export default function App() {
   const { data, connected, history } = useSystemStream();
@@ -26,7 +27,10 @@ export default function App() {
         </div>
 
         <DisksPanel data={data} />
-        <ProcessesPanel data={data} />
+        <div className="grid min-h-0 gap-3 lg:flex-1 lg:grid-cols-12">
+          <ProcessesPanel data={data} className="lg:col-span-8" />
+          <DirsPanel className="lg:col-span-4" />
+        </div>
       </div>
     </main>
   );

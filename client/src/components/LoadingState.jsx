@@ -5,7 +5,7 @@ export default function LoadingState({ connected }) {
     <main className="min-h-screen text-soft">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 p-6 pt-24">
         <LuActivity className="animate-pulse text-accent" size={36} aria-hidden />
-        <p className="text-sm text-muted">
+        <p className="text-[15px] text-muted">
           {connected ? 'Recebendo telemetria' : 'Estabelecendo conexão SSE com /api/system/stream'}...
         </p>
         <div className="h-1.5 w-56 overflow-hidden rounded bg-panel2">
