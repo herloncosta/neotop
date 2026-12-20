@@ -22,7 +22,7 @@ inclusive o navegador headless que fez a captura no topo dos processos).
 - **Memória** e swap (usado/livre/disponível/total), com medidor segmentado
 - **Load average** (1/5/15 min), uptime e contagem de processos por estado
 - **Discos**: capacidade e uso por ponto de montagem
-- **Rede**: throughput ↓/↑ em tempo real (total e por interface, exceto loopback) e volume desde o boot
+- **Rede**: throughput ↓/↑ em tempo real (total e por interface, exceto loopback) com gráfico de histórico, volume desde o boot e ping/jitter (latência TCP) para Google, Cloudflare, Azure e AWS a cada 10s
 - **Maiores pastas**: top-level de `/` por tamanho (blocos alocados), da maior para a menor — varredura em background com cache de 10 min, sem custo no SSE
 - **Top processos** por CPU, com barras de carga e estado em tempo real
 - Layout em **tela única** (sem scroll de página): a tabela de processos rola internamente

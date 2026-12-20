@@ -1,10 +1,13 @@
-export default function Sparkline({ values, color, id }) {
+export default function Sparkline({ values, color, id, scaleMax = 100, className = 'h-10 w-full' }) {
   if (values.length < 2) return <div className="h-10" />;
   const pts = values
-    .map((v, i) => `${(i / (values.length - 1)) * 100},${30 - (Math.min(100, v) / 100) * 27 - 1}`)
+    .map((v, i) => {
+      const ratio = scaleMax > 0 ? Math.min(1, v / scaleMax) : 0;
+      return `${(i / (values.length - 1)) * 100},${29 - ratio * 27}`;
+    })
     .join(' ');
   return (
-    <svg className="h-10 w-full" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden>
+    <svg className={className} viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={color} stopOpacity="0.35" />

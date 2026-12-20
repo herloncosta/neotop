@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 export function useSystemStream() {
   const [data, setData] = useState(null);
   const [connected, setConnected] = useState(false);
-  const [history, setHistory] = useState({ cpu: [], mem: [] });
+  const [history, setHistory] = useState({ cpu: [], mem: [], rx: [], tx: [] });
 
   useEffect(() => {
     const es = new EventSource('/api/system/stream');
@@ -18,6 +18,8 @@ export function useSystemStream() {
         setHistory((h) => ({
           cpu: [...h.cpu.slice(-59), snap.cpu.load ?? 0],
           mem: [...h.mem.slice(-59), snap.mem.pct ?? 0],
+          rx: [...h.rx.slice(-59), snap.network?.rxBps ?? 0],
+          tx: [...h.tx.slice(-59), snap.network?.txBps ?? 0],
         }));
       } catch {
         /* ignore partial frames */

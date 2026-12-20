@@ -29,7 +29,7 @@ export default function App() {
 
         <div className="grid shrink-0 gap-3 lg:grid-cols-12">
           <DisksPanel data={data} className="lg:col-span-8" />
-          <NetworkPanel data={data} className="lg:col-span-4" />
+          <NetworkPanel data={data} history={history} className="lg:col-span-4" />
         </div>
         <div className="grid min-h-0 gap-3 lg:flex-1 lg:grid-cols-12">
           <ProcessesPanel data={data} className="lg:col-span-8" />
