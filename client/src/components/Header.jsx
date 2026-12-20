@@ -10,7 +10,7 @@ export default function Header({ data, connected }) {
         </span>
         <div>
           <h1 className="text-2xl leading-none font-bold tracking-tight text-slate-50">
-            new<span className="text-sky-400">top</span>
+            neo<span className="text-sky-400">top</span>
           </h1>
           <p className="mt-1.5 text-xs text-slate-400">
             {data.host.hostname} <span className="text-slate-600">//</span> {data.host.os} <span className="text-slate-600">//</span> {data.host.arch}
