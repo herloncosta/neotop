@@ -62,6 +62,7 @@ type Network struct {
 	RxBytes    uint64         `json:"rxBytes"`
 	TxBytes    uint64         `json:"txBytes"`
 	Interfaces []NetInterface `json:"interfaces"`
+	Ping       []PingResult   `json:"ping"`
 }
 
 type Process struct {
@@ -223,6 +224,7 @@ func (s *Sampler) Snapshot() (Snapshot, error) {
 
 	nowNet := readNetDev()
 	network := networkRates(s.prevNet, nowNet, time.Since(s.prevNetAt).Seconds())
+	network.Ping = currentPing()
 	s.prevNet, s.prevNetAt = nowNet, time.Now()
 
 	return Snapshot{
