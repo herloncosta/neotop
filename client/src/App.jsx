@@ -13,7 +13,7 @@ export default function App() {
   if (!data) return <LoadingState connected={connected} />;
 
   return (
-    <main className="tech-bg flex min-h-dvh flex-col text-slate-200 lg:h-dvh lg:overflow-hidden">
+    <main className="flex min-h-dvh flex-col text-soft lg:h-dvh lg:overflow-hidden">
       <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-3 p-4 sm:p-5 lg:min-h-0">
         <div className="shrink-0">
           <Header data={data} connected={connected} />
