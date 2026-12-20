@@ -22,6 +22,8 @@ inclusive o navegador headless que fez a captura no topo dos processos).
 - **Memória** e swap (usado/livre/disponível/total), com medidor segmentado
 - **Load average** (1/5/15 min), uptime e contagem de processos por estado
 - **Discos**: capacidade e uso por ponto de montagem
+- **Rede**: throughput ↓/↑ em tempo real (total e por interface, exceto loopback) e volume desde o boot
+- **Maiores pastas**: top-level de `/` por tamanho (blocos alocados), da maior para a menor — varredura em background com cache de 10 min, sem custo no SSE
 - **Top processos** por CPU, com barras de carga e estado em tempo real
 - Layout em **tela única** (sem scroll de página): a tabela de processos rola internamente
 - Atualização a cada **1 segundo** via Server-Sent Events, com reconexão automática
@@ -77,7 +79,8 @@ neotop/
 ├── api/                  # API Go
 │   ├── go.mod
 │   ├── main.go           # servidor HTTP, rotas e SSE
-│   ├── system.go         # coleta de /proc (CPU, memória, discos, processos)
+│   ├── system.go         # coleta de /proc (CPU, memória, discos, rede, processos)
+│   ├── dirs.go           # maiores pastas de / (scan em background + cache)
 │   └── system_test.go    # testes dos parsers de /proc
 ├── client/               # Front-end React
 │   ├── index.html
@@ -102,6 +105,7 @@ Base: `http://localhost:3000` (em dev, acessível também via proxy do Vite em `
 | `GET /api/health` | `{"ok": true}` |
 | `GET /api/system/snapshot` | Snapshot JSON único (ver exemplo abaixo) |
 | `GET /api/system/stream` | **SSE**: um novo snapshot a cada 1s (`data: {...}\n\n`) |
+| `GET /api/system/dirs` | Maiores pastas de `/` (cache 10 min; `?refresh=1` força nova varredura em background, `?root=` aceita `/`, `$HOME` ou o diretório da API) |
 
 Exemplo de snapshot (resumido):
 

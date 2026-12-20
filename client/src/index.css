@@ -1,26 +1,36 @@
 @import "tailwindcss";
 
-body {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  background-color: #04060b;
+@theme {
+  --color-canvas: #171310;
+  --color-panel: #221d18;
+  --color-panel2: #2d2721;
+  --color-line: #3b342c;
+  --color-ink: #f2ebdd;
+  --color-soft: #d9cfbc;
+  --color-muted: #ac9f88;
+  --color-faint: #8b7f6a;
+  --color-accent: #e0813d;
+  --color-olive: #a3b86b;
+  --color-ochre: #d9a441;
+  --color-danger: #d4655a;
+  --color-dangerink: #e79b8e;
 }
 
-/* Blueprint grid backdrop */
-.tech-bg {
-  background-image:
-    radial-gradient(ellipse 60% 40% at 15% 0%, rgba(56, 189, 248, 0.09), transparent 70%),
-    radial-gradient(ellipse 50% 35% at 90% 10%, rgba(167, 139, 250, 0.07), transparent 70%),
-    linear-gradient(rgba(125, 211, 252, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(125, 211, 252, 0.045) 1px, transparent 1px);
-  background-size: auto, auto, 34px 34px, 34px 34px;
+:root {
+  color-scheme: dark;
+}
+
+body {
+  font-family: "Ubuntu", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: #171310;
 }
 
 ::selection {
-  background: rgba(56, 189, 248, 0.35);
-  color: #f0f9ff;
+  background: rgba(224, 129, 61, 0.3);
+  color: #f2ebdd;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #1e293b transparent;
+  scrollbar-color: #4a4237 transparent;
 }

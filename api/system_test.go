@@ -32,6 +32,29 @@ func TestParseMemInfo(t *testing.T) {
 	}
 }
 
+func TestNetworkRates(t *testing.T) {
+	data := "Inter-|   Receive                                                |  Transmit\n" +
+		" face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n" +
+		"    lo: 1000 10 0 0 0 0 0 0 1000 10 0 0 0 0 0 0\n" +
+		"  eth0: 3000 30 0 0 0 0 0 0 5000 50 0 0 0 0 0 0\n"
+	now := parseNetDev(data)
+	if now["eth0"] != [2]uint64{3000, 5000} {
+		t.Fatalf("parseNetDev eth0 = %v", now["eth0"])
+	}
+	net := networkRates(map[string][2]uint64{"eth0": {1000, 1000}, "lo": {0, 0}}, now, 2.0)
+	if len(net.Interfaces) != 1 || net.Interfaces[0].Name != "eth0" {
+		t.Fatalf("interfaces = %+v, want only eth0 (lo excluded)", net.Interfaces)
+	}
+	if net.RxBps != 1000 || net.TxBps != 2000 {
+		t.Fatalf("rates rx=%d tx=%d, want 1000/2000 B/s over 2s", net.RxBps, net.TxBps)
+	}
+	// Counter reset (unplug/replug): decreased counter counts from zero.
+	net = networkRates(map[string][2]uint64{"eth0": {9000, 9000}}, now, 1.0)
+	if net.RxBps != 3000 || net.TxBps != 5000 {
+		t.Fatalf("reset rates rx=%d tx=%d, want 3000/5000", net.RxBps, net.TxBps)
+	}
+}
+
 func TestParseCPUStat(t *testing.T) {
 	data := "cpu  100 0 100 800 0 0 0 0 0 0\ncpu0 50 0 50 400 0 0 0 0 0 0\ncpu1 50 0 50 400 0 0 0 0 0 0\n"
 	total, cores, err := parseCPUStat(data)
