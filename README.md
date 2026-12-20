@@ -1,4 +1,4 @@
-# newtop
+# neotop
 
 Monitor do sistema em tempo real, no espírito de `top`/`htop`/`btop` — mas com uma
 abordagem diferente: os dados são coletados por uma **API em Go** e expostos por
@@ -10,7 +10,7 @@ polling no navegador.
 ## Dashboard
 
 <p align="center">
-  <img src="docs/screenshot-dashboard.png" alt="Dashboard do newtop em execução: CPU por núcleo, memória, load average, armazenamento e top processos atualizando em tempo real" width="100%">
+  <img src="docs/screenshot-dashboard.png" alt="Dashboard do neotop em execução: CPU por núcleo, memória, load average, armazenamento e top processos atualizando em tempo real" width="100%">
 </p>
 
 Captura real do sistema em execução (host Debian 13, dados via SSE a cada 1s —
@@ -73,7 +73,7 @@ flowchart LR
 ### Estrutura do repositório
 
 ```
-newtop/
+neotop/
 ├── api/                  # API Go
 │   ├── go.mod
 │   ├── main.go           # servidor HTTP, rotas e SSE
@@ -141,8 +141,8 @@ sudo apt-get update && sudo apt-get install -y golang-go nodejs npm
 ### 1) Desenvolvimento local (recomendado)
 
 ```bash
-git clone https://github.com/herloncosta/newtop.git
-cd newtop
+git clone https://github.com/herloncosta/neotop.git
+cd neotop
 
 npm install                    # raiz: concurrently
 npm --prefix client install    # React/Vite/Tailwind/react-icons
@@ -156,9 +156,9 @@ Abra **http://localhost:8888/**. O Vite escuta em todas as interfaces
 ### 2) Produção
 
 ```bash
-npm run build                  # gera api/newtop-api (Go) e client/dist/ (front)
+npm run build                  # gera api/neotop-api (Go) e client/dist/ (front)
 
-PORT=3000 ./api/newtop-api     # backend (binário único)
+PORT=3000 ./api/neotop-api     # backend (binário único)
 ```
 
 O binário Go serve **somente a API**. Sirva o `client/dist/` com qualquer servidor
@@ -168,7 +168,7 @@ SSE fluir). Exemplo mínimo com nginx:
 ```nginx
 server {
     listen 8888;
-    root /caminho/para/newtop/client/dist;
+    root /caminho/para/neotop/client/dist;
 
     location /api/ {
         proxy_pass http://127.0.0.1:3000;
@@ -188,7 +188,7 @@ O dev server já escuta externamente (`--host`). Se a máquina tiver firewall at
 (ex.: UFW no Debian/Ubuntu), libere a porta apenas para a sua LAN:
 
 ```bash
-sudo ufw allow proto tcp from 192.168.1.0/24 to any port 8888 comment 'newtop vite LAN'
+sudo ufw allow proto tcp from 192.168.1.0/24 to any port 8888 comment 'neotop vite LAN'
 sudo ufw status | grep 8888
 ```
 
