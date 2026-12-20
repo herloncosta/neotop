@@ -27,14 +27,13 @@ export default function App() {
           <LoadPanel data={data} />
         </div>
 
-        <div className="grid shrink-0 gap-3 lg:grid-cols-12">
-          <DisksPanel data={data} className="lg:col-span-8" />
-          <NetworkPanel data={data} history={history} className="lg:col-span-4" />
-        </div>
         <div className="grid min-h-0 gap-3 lg:flex-1 lg:grid-cols-12">
-          <ProcessesPanel data={data} className="lg:col-span-8" />
-          <DirsPanel className="lg:col-span-4" />
+          <ProcessesPanel data={data} className="lg:col-span-6" />
+          <DirsPanel className="lg:col-span-3" />
+          <NetworkPanel data={data} history={history} className="lg:col-span-3" />
         </div>
+
+        <DisksPanel data={data} className="shrink-0" />
       </div>
     </main>
   );

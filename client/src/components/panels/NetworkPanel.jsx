@@ -20,12 +20,12 @@ export default function NetworkPanel({ data, history, className = '' }) {
   return (
     <Panel icon={LuNetwork} iconClass="text-muted" title="Rede" className={className}
       right={<span className="text-[12px] text-muted">tempo real</span>}>
-      <div className="flex items-baseline gap-5">
-        <span className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <span className="flex items-center gap-1.5 whitespace-nowrap">
           <LuArrowDown className="text-olive" size={15} aria-hidden />
           <span className="text-[19px] font-bold tabular-nums text-ink">{rate(net?.rxBps)}</span>
         </span>
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-center gap-1.5 whitespace-nowrap">
           <LuArrowUp className="text-ochre" size={15} aria-hidden />
           <span className="text-[19px] font-bold tabular-nums text-ink">{rate(net?.txBps)}</span>
         </span>
@@ -56,15 +56,15 @@ export default function NetworkPanel({ data, history, className = '' }) {
       </div>
 
       <div className="mt-3 border-t border-line pt-3">
-        <p className="mb-2 text-[12px] text-muted">Ping · jitter <span className="text-faint">(a cada 10s)</span></p>
+        <p className="mb-2 text-[12px] text-muted">Ping/jitter em ms <span className="text-faint">(a cada 10s)</span></p>
         <ul className="grid grid-cols-2 gap-1.5">
           {pings.map((p) => (
             <li key={p.name} title={p.target || p.name}
               className="flex items-center gap-1.5 rounded-md bg-panel2 px-2 py-1.5 text-[12px]">
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${p.pending ? 'bg-faint' : pingDot(p)}`} aria-hidden />
               <span className="min-w-0 flex-1 truncate font-medium text-soft">{p.name}</span>
-              <span className="shrink-0 tabular-nums text-muted">
-                {p.pending ? '…' : p.ok ? `${Math.round(p.pingMs)} ms · ${Math.round(p.jitterMs)} ms` : '—'}
+              <span className="shrink-0 whitespace-nowrap tabular-nums text-muted">
+                {p.pending ? '…' : p.ok ? `${Math.round(p.pingMs)}/${Math.round(p.jitterMs)} ms` : '—'}
               </span>
             </li>
           ))}

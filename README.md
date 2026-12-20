@@ -10,7 +10,7 @@ polling no navegador.
 ## Dashboard
 
 <p align="center">
-  <img src="docs/screenshot-dashboard.png" alt="Dashboard do neotop em execução: CPU por núcleo, memória, load average, armazenamento e top processos atualizando em tempo real" width="100%">
+  <img src="docs/screenshot-dashboard.png" alt="Dashboard do neotop em execução: CPU por núcleo, memória, load average, top processos, maiores pastas, rede com gráfico de tráfego e ping/jitter, e armazenamento atualizando em tempo real" width="100%">
 </p>
 
 Captura real do sistema em execução (host Debian 13, dados via SSE a cada 1s —
@@ -25,7 +25,7 @@ inclusive o navegador headless que fez a captura no topo dos processos).
 - **Rede**: throughput ↓/↑ em tempo real (total e por interface, exceto loopback) com gráfico de histórico, volume desde o boot e ping/jitter (latência TCP) para Google, Cloudflare, Azure e AWS a cada 10s
 - **Maiores pastas**: top-level de `/` por tamanho (blocos alocados), da maior para a menor — varredura em background com cache de 10 min, sem custo no SSE
 - **Top processos** por CPU, com barras de carga e estado em tempo real
-- Layout em **tela única** (sem scroll de página): a tabela de processos rola internamente
+- Layout em **tela única** (sem scroll de página): tabelas e listas rolam internamente
 - Atualização a cada **1 segundo** via Server-Sent Events, com reconexão automática
 
 ## Tecnologias
@@ -34,7 +34,7 @@ inclusive o navegador headless que fez a captura no topo dos processos).
 |--------|-----------|------------|
 | API | **Go 1.24** (somente stdlib) | `net/http`, SSE, leitura de `/proc` — nenhuma dependência externa |
 | Front-end | **React 19** + **Vite 7** | SPA componentizada em `client/src/` |
-| Estilização | **Tailwind CSS 4** (`@tailwindcss/vite`) | Utilities + tema dark customizado |
+| Estilização | **Tailwind CSS 4** (`@tailwindcss/vite`) | Utilities + tema dark quente customizado, fonte padrão do Ubuntu (system-ui) |
 | Ícones | **react-icons** (`lu`) | Lucide via `react-icons/lu` |
 | Dev local | **concurrently** | Sobe API e front juntos com um comando |
 | Tempo real | **Server-Sent Events (SSE)** | Unidirecional servidor → navegador, reconexão nativa |
@@ -44,7 +44,7 @@ inclusive o navegador headless que fez a captura no topo dos processos).
 ```mermaid
 flowchart LR
     subgraph Host["Host Linux"]
-        PROC["/proc<br/>(stat, meminfo, loadavg, uptime, [pid]/stat...)"]
+        PROC["/proc<br/>(stat, meminfo, loadavg, uptime, net/dev, [pid]/stat...)"]
         API["API Go :3000<br/>(snapshot + SSE 1s)"]
         PROC --> API
     end
@@ -68,8 +68,8 @@ flowchart LR
   `/proc`. A contrapartida é ser **Linux-only** (ver limitações).
 - **CPU% por delta**: o percentual é calculado entre duas amostras de `/proc/stat`
   (como `top`/`htop`), mantidas pelo `Sampler`; não é média desde o boot.
-- **Payload enxuto**: cada snapshot tem ~1,8 KB (top 15 processos, sem cmdline), ou
-  seja ~6,6 MB/h de transferência por cliente — e memória **limitada** no navegador
+- **Payload enxuto**: cada snapshot tem ~2,4 KB (top 15 processos, sem cmdline), ou
+  seja ~8,7 MB/h de transferência por cliente — e memória **limitada** no navegador
   (histórico fixo de 60 pontos) e no servidor (estado reconstruído a cada coleta).
 
 ### Estrutura do repositório
@@ -81,7 +81,8 @@ neotop/
 │   ├── main.go           # servidor HTTP, rotas e SSE
 │   ├── system.go         # coleta de /proc (CPU, memória, discos, rede, processos)
 │   ├── dirs.go           # maiores pastas de / (scan em background + cache)
-│   └── system_test.go    # testes dos parsers de /proc
+│   ├── ping.go           # sondas de ping/jitter (Google, Cloudflare, Azure, AWS)
+│   └── system_test.go    # testes dos parsers de /proc e das taxas de rede
 ├── client/               # Front-end React
 │   ├── index.html
 │   ├── vite.config.js    # porta 8888, --host via script, proxy /api
@@ -118,6 +119,7 @@ Exemplo de snapshot (resumido):
   "loadAvg": [0.42, 0.35, 0.28],
   "uptimeSec": 86400,
   "disks": [{ "mount": "/", "fs": "/dev/sda1", "type": "ext4", "size": 236223201280, "used": 90194313216, "available": 0, "pct": 40.0 }],
+  "network": { "rxBps": 12000, "txBps": 34000, "rxBytes": 2692759665, "txBytes": 190944550, "interfaces": [{ "name": "enp3s0", "rxBps": 12000, "txBps": 34000, "rxBytes": 2692759665, "txBytes": 190944550 }], "ping": [{ "name": "Google", "target": "dns.google:443", "pingMs": 42.5, "jitterMs": 3.1, "ok": true }] },
   "processes": [{ "pid": 1234, "ppid": 1, "name": "sshd", "state": "sleeping", "cpu": 0.5, "mem": 0.2 }],
   "processCounts": { "all": 180, "running": 2, "sleeping": 170, "blocked": 0 }
 }
