@@ -26,6 +26,19 @@ func main() {
 		writeJSON(w, http.StatusOK, snap)
 	})
 
+	mux.HandleFunc("GET /api/system/dirs", func(w http.ResponseWriter, r *http.Request) {
+		root := r.URL.Query().Get("root")
+		if root == "" {
+			root = "/"
+		}
+		root, ok := allowedRoot(root)
+		if !ok {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "raiz nao permitida"})
+			return
+		}
+		writeJSON(w, http.StatusOK, getDirs(root, r.URL.Query().Get("refresh") == "1"))
+	})
+
 	mux.HandleFunc("GET /api/system/stream", func(w http.ResponseWriter, r *http.Request) {
 		flusher, ok := w.(http.Flusher)
 		if !ok {
