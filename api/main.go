@@ -67,7 +67,7 @@ func main() {
 	if port == "" {
 		port = "3000"
 	}
-	log.Printf("newtop api (go) listening on http://localhost:%s", port)
+	log.Printf("neotop api (go) listening on http://localhost:%s", port)
 	log.Fatal(http.ListenAndServe(":"+port, cors(mux)))
 }
 
