@@ -49,13 +49,12 @@ type Disk struct {
 }
 
 type Process struct {
-	PID     int     `json:"pid"`
-	PPID    int     `json:"ppid"`
-	Name    string  `json:"name"`
-	Command string  `json:"command"`
-	State   string  `json:"state"`
-	CPU     float64 `json:"cpu"`
-	Mem     float64 `json:"mem"`
+	PID   int     `json:"pid"`
+	PPID  int     `json:"ppid"`
+	Name  string  `json:"name"`
+	State string  `json:"state"`
+	CPU   float64 `json:"cpu"`
+	Mem   float64 `json:"mem"`
 }
 
 type ProcessCounts struct {
@@ -211,7 +210,7 @@ func (s *Sampler) Snapshot() (Snapshot, error) {
 		LoadAvg:       readLoadAvg(),
 		UptimeSec:     readUptime(),
 		Disks:         readDisks(),
-		Processes:     topProcesses(procs, 20),
+		Processes:     topProcesses(procs, 15),
 		ProcessCounts: counts,
 	}, nil
 }
@@ -325,12 +324,6 @@ func readProcesses() ([]rawProc, ProcessCounts) {
 				}
 			}
 		}
-		cmd := st.name
-		if cb, err := os.ReadFile(filepath.Join(base, "cmdline")); err == nil {
-			if s := strings.TrimRight(strings.ReplaceAll(string(cb), "\x00", " "), " "); s != "" {
-				cmd = s
-			}
-		}
 		state := stateNames[st.state]
 		if state == "" {
 			state = st.state
@@ -349,7 +342,7 @@ func readProcesses() ([]rawProc, ProcessCounts) {
 			ticks:     st.utime + st.stime,
 			stateCode: st.state,
 			proc: Process{
-				PID: pid, PPID: st.ppid, Name: st.name, Command: cmd,
+				PID: pid, PPID: st.ppid, Name: st.name,
 				State: state,
 				Mem:   float64(rssBytes), // temporarily bytes; converted in Snapshot
 			},

@@ -24,7 +24,7 @@ export default function ProcessesPanel({ data }) {
             {data.processes.map((p) => (
               <tr key={p.pid} className="border-b border-slate-800/70 transition-colors last:border-0 hover:bg-sky-400/[0.04]">
                 <td className="px-2 py-1 tabular-nums text-slate-400">{p.pid}</td>
-                <td className="max-w-[280px] truncate px-2 py-1 font-medium text-slate-200" title={p.command}>{p.name}</td>
+                <td className="max-w-[280px] truncate px-2 py-1 font-medium text-slate-200">{p.name}</td>
                 <td className="px-2 py-1">
                   <span className="flex items-center gap-2">
                     <span className="h-1.5 w-16 shrink-0 overflow-hidden rounded bg-slate-800">
