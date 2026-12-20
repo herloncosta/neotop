@@ -11,6 +11,7 @@ import (
 
 func main() {
 	sampler := NewSampler()
+	go pingLoop()
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {

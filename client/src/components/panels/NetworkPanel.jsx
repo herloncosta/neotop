@@ -1,12 +1,21 @@
 import { LuArrowDown, LuArrowUp, LuNetwork } from 'react-icons/lu';
 import Panel from '../Panel.jsx';
+import Sparkline from '../Sparkline.jsx';
 import { fmtBytes } from '../../lib/format.js';
 
 const rate = (bps) => `${fmtBytes(bps)}/s`;
+const PROVIDERS = ['Google', 'Cloudflare', 'Azure', 'AWS'];
 
-export default function NetworkPanel({ data, className = '' }) {
+const pingDot = (p) =>
+  !p.ok ? 'bg-danger' : p.pingMs < 50 ? 'bg-olive' : p.pingMs < 120 ? 'bg-ochre' : 'bg-danger';
+
+export default function NetworkPanel({ data, history, className = '' }) {
   const net = data.network;
   const ifaces = (net?.interfaces || []).slice(0, 4);
+  const rx = history?.rx || [];
+  const tx = history?.tx || [];
+  const scaleMax = Math.max(1, ...rx, ...tx);
+  const pings = net?.ping?.length ? net.ping : PROVIDERS.map((name) => ({ name, ok: false, pending: true }));
 
   return (
     <Panel icon={LuNetwork} iconClass="text-muted" title="Rede" className={className}
@@ -22,6 +31,12 @@ export default function NetworkPanel({ data, className = '' }) {
         </span>
         <span className="text-[12px] text-muted">recebido · enviado</span>
       </div>
+
+      <div className="relative mt-3 h-14" aria-hidden>
+        <Sparkline values={rx} color="#A3B86B" id="spark-rx" scaleMax={scaleMax} className="absolute inset-0 h-full w-full" />
+        <Sparkline values={tx} color="#D9A441" id="spark-tx" scaleMax={scaleMax} className="absolute inset-0 h-full w-full" />
+      </div>
+
       <div className="mt-3 border-t border-line pt-3">
         {ifaces.length ? (
           <ul className="space-y-1.5 text-[12px]">
@@ -38,6 +53,22 @@ export default function NetworkPanel({ data, className = '' }) {
         ) : (
           <p className="text-[12px] text-muted">Nenhuma interface de rede (exceto loopback).</p>
         )}
+      </div>
+
+      <div className="mt-3 border-t border-line pt-3">
+        <p className="mb-2 text-[12px] text-muted">Ping · jitter <span className="text-faint">(a cada 10s)</span></p>
+        <ul className="grid grid-cols-2 gap-1.5">
+          {pings.map((p) => (
+            <li key={p.name} title={p.target || p.name}
+              className="flex items-center gap-1.5 rounded-md bg-panel2 px-2 py-1.5 text-[12px]">
+              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${p.pending ? 'bg-faint' : pingDot(p)}`} aria-hidden />
+              <span className="min-w-0 flex-1 truncate font-medium text-soft">{p.name}</span>
+              <span className="shrink-0 tabular-nums text-muted">
+                {p.pending ? '…' : p.ok ? `${Math.round(p.pingMs)} ms · ${Math.round(p.jitterMs)} ms` : '—'}
+              </span>
+            </li>
+          ))}
+        </ul>
         <p className="mt-2 text-[12px] text-muted">
           desde o boot <span className="tabular-nums text-soft">↓ {fmtBytes(net?.rxBytes)}</span>
           {' · '}<span className="tabular-nums text-soft">↑ {fmtBytes(net?.txBytes)}</span>
