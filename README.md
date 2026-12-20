@@ -30,10 +30,10 @@ Em dev, abra http://localhost:8888 — o Vite faz proxy de `/api` para a API Go 
 | Rota | Descrição |
 |------|-----------|
 | `GET /api/health` | `{"ok":true}` |
-| `GET /api/system/snapshot` | JSON único: CPU (total/por core), memória/swap, load average, uptime, discos, top 20 processos por CPU |
+| `GET /api/system/snapshot` | JSON único: CPU (total/por core), memória/swap, load average, uptime, discos, top 15 processos por CPU |
 | `GET /api/system/stream` | SSE — envia um novo snapshot a cada 1s |
 
-Leitura de `/proc` (`stat`, `meminfo`, `loadavg`, `uptime`, `[pid]/stat`, `statm`, `cmdline`,
+Leitura de `/proc` (`stat`, `meminfo`, `loadavg`, `uptime`, `[pid]/stat`, `statm`,
 `mounts`) em `api/system.go`; CPU% é delta entre amostras (estilo top/htop), com estado
 em `Sampler`. Linux-only por usar `/proc`/`syscall.Statfs`.
 O front (`client/src/App.jsx`) consome o stream com `EventSource` e mantém histórico
