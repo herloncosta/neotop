@@ -48,6 +48,22 @@ type Disk struct {
 	Pct       float64 `json:"pct"`
 }
 
+type NetInterface struct {
+	Name    string `json:"name"`
+	RxBps   uint64 `json:"rxBps"`
+	TxBps   uint64 `json:"txBps"`
+	RxBytes uint64 `json:"rxBytes"`
+	TxBytes uint64 `json:"txBytes"`
+}
+
+type Network struct {
+	RxBps      uint64         `json:"rxBps"`
+	TxBps      uint64         `json:"txBps"`
+	RxBytes    uint64         `json:"rxBytes"`
+	TxBytes    uint64         `json:"txBytes"`
+	Interfaces []NetInterface `json:"interfaces"`
+}
+
 type Process struct {
 	PID   int     `json:"pid"`
 	PPID  int     `json:"ppid"`
@@ -72,6 +88,7 @@ type Snapshot struct {
 	LoadAvg       []float64     `json:"loadAvg"`
 	UptimeSec     int64         `json:"uptimeSec"`
 	Disks         []Disk        `json:"disks"`
+	Network       Network       `json:"network"`
 	Processes     []Process     `json:"processes"`
 	ProcessCounts ProcessCounts `json:"processCounts"`
 }
@@ -102,12 +119,14 @@ type rawProc struct {
 // Sampler keeps the previous /proc/stat sample so CPU% is a delta rate
 // (like top/htop), instead of an average since boot.
 type Sampler struct {
-	mu       sync.Mutex
-	prevCPU  cpuTicks
-	prevCore []cpuTicks
-	prevProc map[procKey]procSample
-	hasPrev  bool
-	numCPU   int
+	mu        sync.Mutex
+	prevCPU   cpuTicks
+	prevCore  []cpuTicks
+	prevProc  map[procKey]procSample
+	prevNet   map[string][2]uint64
+	prevNetAt time.Time
+	hasPrev   bool
+	numCPU    int
 }
 
 func NewSampler() *Sampler {
@@ -202,6 +221,10 @@ func (s *Sampler) Snapshot() (Snapshot, error) {
 
 	s.prevCPU, s.prevCore, s.prevProc, s.hasPrev = cpuNow, coreNow, nextProc, true
 
+	nowNet := readNetDev()
+	network := networkRates(s.prevNet, nowNet, time.Since(s.prevNetAt).Seconds())
+	s.prevNet, s.prevNetAt = nowNet, time.Now()
+
 	return Snapshot{
 		TS:            time.Now().UnixMilli(),
 		Host:          readHost(),
@@ -210,6 +233,7 @@ func (s *Sampler) Snapshot() (Snapshot, error) {
 		LoadAvg:       readLoadAvg(),
 		UptimeSec:     readUptime(),
 		Disks:         readDisks(),
+		Network:       network,
 		Processes:     topProcesses(procs, 15),
 		ProcessCounts: counts,
 	}, nil
@@ -488,6 +512,71 @@ var skipFS = map[string]bool{
 	"mqueue": true, "cgroup": true, "cgroup2": true, "securityfs": true, "pstore": true,
 	"bpf": true, "tracefs": true, "debugfs": true, "configfs": true, "fusectl": true,
 	"hugetlbfs": true, "rpc_pipefs": true, "squashfs": true, "autofs": true, "binfmt_misc": true,
+}
+
+// parseNetDev parses /proc/net/dev into iface -> {rxBytes, txBytes}.
+func parseNetDev(data string) map[string][2]uint64 {
+	out := map[string][2]uint64{}
+	sc := bufio.NewScanner(strings.NewReader(data))
+	for sc.Scan() {
+		line := sc.Text()
+		idx := strings.Index(line, ":")
+		if idx < 0 {
+			continue
+		}
+		f := strings.Fields(line[idx+1:])
+		if len(f) < 9 {
+			continue
+		}
+		rx, err1 := strconv.ParseUint(f[0], 10, 64)
+		tx, err2 := strconv.ParseUint(f[8], 10, 64)
+		if err1 != nil || err2 != nil {
+			continue
+		}
+		out[strings.TrimSpace(line[:idx])] = [2]uint64{rx, tx}
+	}
+	return out
+}
+
+func readNetDev() map[string][2]uint64 {
+	b, _ := os.ReadFile("/proc/net/dev")
+	return parseNetDev(string(b))
+}
+
+// networkRates turns byte counters into per-second rates over dt (the
+// interval since the previous snapshot, like CPU%). Loopback is excluded;
+// a decreased counter (reset/replug) counts as starting from zero.
+func networkRates(prev, now map[string][2]uint64, dt float64) Network {
+	net := Network{Interfaces: []NetInterface{}}
+	delta := func(p, c uint64) uint64 {
+		if c >= p {
+			return c - p
+		}
+		return c
+	}
+	for name, cur := range now {
+		if name == "lo" {
+			continue
+		}
+		iface := NetInterface{Name: name, RxBytes: cur[0], TxBytes: cur[1]}
+		if p, ok := prev[name]; ok && dt > 0 {
+			iface.RxBps = uint64(float64(delta(p[0], cur[0])) / dt)
+			iface.TxBps = uint64(float64(delta(p[1], cur[1])) / dt)
+		}
+		net.RxBps += iface.RxBps
+		net.TxBps += iface.TxBps
+		net.RxBytes += cur[0]
+		net.TxBytes += cur[1]
+		net.Interfaces = append(net.Interfaces, iface)
+	}
+	sort.Slice(net.Interfaces, func(i, j int) bool {
+		ti, tj := net.Interfaces[i].RxBps+net.Interfaces[i].TxBps, net.Interfaces[j].RxBps+net.Interfaces[j].TxBps
+		if ti != tj {
+			return ti > tj
+		}
+		return net.Interfaces[i].Name < net.Interfaces[j].Name
+	})
+	return net
 }
 
 func readDisks() []Disk {

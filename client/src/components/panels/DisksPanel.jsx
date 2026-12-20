@@ -3,9 +3,9 @@ import Panel from '../Panel.jsx';
 import LedBar from '../LedBar.jsx';
 import { fmtBytes } from '../../lib/format.js';
 
-export default function DisksPanel({ data }) {
+export default function DisksPanel({ data, className = '' }) {
   return (
-    <Panel icon={LuHardDrive} iconClass="text-muted" title="Armazenamento">
+    <Panel icon={LuHardDrive} iconClass="text-muted" title="Armazenamento" className={className}>
       <div className="space-y-2">
         {data.disks.map((d) => (
           <div key={d.mount} className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[200px_1fr_210px] sm:gap-3">
